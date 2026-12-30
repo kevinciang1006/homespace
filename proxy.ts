@@ -1,30 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { readSession, SESSION_COOKIE } from '@/lib/session'
 
-// Auth is OFF by default (temporary — see AGENTS.md / recent request). Set
-// AUTH_ENABLED=true to re-enforce the login requirement; the login code
-// itself is untouched, just not enforced while this is unset/false.
-const AUTH_ENABLED = process.env.AUTH_ENABLED === 'true'
+// Everything needs a login except these. The cron and cc routes check their own secret.
+const PUBLIC = ['/login', '/setup', '/api/auth/login', '/api/auth/logout', '/api/auth/set-password', '/api/wa/cron']
 
 export function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl
+  const { pathname, search } = request.nextUrl
+  if (PUBLIC.includes(pathname) || pathname.startsWith('/api/cc/')) return NextResponse.next()
+  if (readSession(request.cookies.get(SESSION_COOKIE)?.value)) return NextResponse.next()
 
-  const isPublic = pathname === '/login'
-    || pathname.startsWith('/api/auth/')
-    || pathname.startsWith('/api/wa/cron')
-    || pathname.startsWith('/api/cc/')
-  if (!AUTH_ENABLED || isPublic) return NextResponse.next()
-
-  const sessionCookie = request.cookies.get('hs_session')?.value
-  if (!sessionCookie) {
-    return NextResponse.redirect(new URL('/login', request.url))
-  }
-
-  try {
-    JSON.parse(sessionCookie)
-    return NextResponse.next()
-  } catch {
-    return NextResponse.redirect(new URL('/login', request.url))
-  }
+  if (pathname.startsWith('/api/')) return NextResponse.json({ error: 'Please log in' }, { status: 401 })
+  const login = new URL('/login', request.url)
+  if (pathname !== '/') login.searchParams.set('next', pathname + search)
+  return NextResponse.redirect(login)
 }
 
 export const config = {

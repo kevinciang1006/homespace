@@ -1,7 +1,6 @@
 'use client'
 import { useRef, useState } from 'react'
 import { Camera, Loader2, Upload, Link2, X } from 'lucide-react'
-import { supabase } from '@/lib/supabase'
 import { compressImage } from '@/lib/meals/images'
 import Portal from '@/components/Portal'
 
@@ -32,12 +31,11 @@ export default function PhotoUploadButton({
     setBusy(true); setError(null)
     try {
       const blob = await compressImage(file)
-      const path = `${dishId}.jpg`
-      const { error: upErr } = await supabase.storage.from('dish-images')
-        .upload(path, blob, { upsert: true, contentType: 'image/jpeg' })
-      if (upErr) throw upErr
-      const publicUrl = supabase.storage.from('dish-images').getPublicUrl(path).data.publicUrl
-      const finalUrl = `${publicUrl}?v=${Date.now()}`
+      const res = await fetch(`/api/meals/dishes/${dishId}/photo`, {
+        method: 'POST', headers: { 'content-type': 'image/jpeg' }, body: blob,
+      })
+      if (!res.ok) throw new Error('Upload failed')
+      const finalUrl = (await res.json()).url as string
       await savePatch(finalUrl)
       onUploaded(finalUrl)
       setOpen(false)

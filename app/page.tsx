@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { cookies } from 'next/headers'
+import { readSession, SESSION_COOKIE } from '@/lib/session'
 import { Receipt, Calendar, ShoppingCart, UtensilsCrossed, ListTodo, Bell, Plus, LogOut, Boxes } from 'lucide-react'
 
 const features = [
@@ -56,15 +57,7 @@ const features = [
 
 export default async function Home() {
   const cookieStore = await cookies()
-  const sessionCookie = cookieStore.get('hs_session')?.value
-
-  let userName = ''
-  if (sessionCookie) {
-    try {
-      const session = JSON.parse(sessionCookie)
-      userName = session.name ?? ''
-    } catch {}
-  }
+  const userName = readSession(cookieStore.get(SESSION_COOKIE)?.value)?.name ?? ''
 
   return (
     <div className="min-h-screen bg-stone-50">

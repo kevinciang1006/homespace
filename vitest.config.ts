@@ -16,6 +16,6 @@ export default defineConfig({
     // transitively import it and need SOME value here or createClient()
     // throws on import. Not real credentials; nothing in this test suite
     // performs a real network call.
-    env: { NEXT_PUBLIC_SUPABASE_URL: 'http://localhost:54321', NEXT_PUBLIC_SUPABASE_ANON_KEY: 'test-anon-key' },
+    env: { NEXT_PUBLIC_SUPABASE_URL: 'http://localhost:54321', SUPABASE_SERVICE_ROLE_KEY: 'test-key' },
   },
 })

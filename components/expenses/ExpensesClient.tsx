@@ -3,7 +3,7 @@
 import { useState, useMemo } from 'react'
 import Link from 'next/link'
 import { ArrowLeft, Download, RefreshCw, Trash2, Receipt, X } from 'lucide-react'
-import { supabase, type Expense } from '@/lib/supabase'
+import { type Expense } from '@/lib/supabase'
 import { formatCurrency, formatDate, getCurrentMonth } from '@/lib/utils'
 
 export default function ExpensesClient({ initialExpenses }: { initialExpenses: Expense[] }) {
@@ -43,19 +43,17 @@ export default function ExpensesClient({ initialExpenses }: { initialExpenses: E
 
   async function refresh() {
     setLoading(true)
-    const { data } = await supabase
-      .from('expenses')
-      .select('*')
-      .order('date', { ascending: false })
-      .order('created_at', { ascending: false })
-    setExpenses(data ?? [])
+    const res = await fetch('/api/expenses').catch(() => null)
     setLoading(false)
+    if (!res?.ok) { showToast('Could not refresh'); return }
+    setExpenses((await res.json()).expenses)
     showToast('Refreshed')
   }
 
   async function deleteExpense(id: string) {
     if (!confirm('Delete this expense?')) return
-    await supabase.from('expenses').delete().eq('id', id)
+    const res = await fetch(`/api/expenses/${id}`, { method: 'DELETE' }).catch(() => null)
+    if (!res?.ok) { showToast('Could not delete'); return }
     setExpenses(prev => prev.filter(e => e.id !== id))
     setSelectedExpense(null)
     showToast('Deleted')

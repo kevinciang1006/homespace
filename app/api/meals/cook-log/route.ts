@@ -1,12 +1,8 @@
 import { cookies } from 'next/headers'
+import { readSession, SESSION_COOKIE } from '@/lib/session'
 import { supabase } from '@/lib/supabase'
 import { weekDates } from '@/lib/meals/dates'
 import { consumeForDish, reconcilePlanDateReservations } from '@/lib/stock/ledger'
-
-function loggedBy(raw?: string): string | null {
-  if (!raw) return null
-  try { return (JSON.parse(raw) as { name?: string }).name ?? null } catch { return null }
-}
 
 export async function GET(request: Request) {
   const weekStart = new URL(request.url).searchParams.get('weekStart')
@@ -22,7 +18,7 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   const store = await cookies()
-  const by = loggedBy(store.get('hs_session')?.value)
+  const by = readSession(store.get(SESSION_COOKIE)?.value)?.name ?? null
   const body = await request.json()
   const { cook_date } = body
   if (!cook_date || !/^\d{4}-\d{2}-\d{2}$/.test(cook_date)) {

@@ -1,3 +1,4 @@
+import { readSession, type Session } from '@/lib/session'
 import { jakartaToday } from '@/lib/wa/schedule'
 import { TOOLS, findTool } from '@/lib/assistant/tools'
 import { classifyYesNo } from '@/lib/assistant/confirm'
@@ -33,11 +34,8 @@ TRANSCRIPTION NOISE: the message comes from speech-to-text and can be slightly g
 
 Never fabricate a result. If a tool fails or returns nothing, say so briefly.`
 
-function parseSession(cookieHeader: string | null): { id: string; name: string; phone: string } | null {
-  if (!cookieHeader) return null
-  const match = cookieHeader.match(/hs_session=([^;]+)/)
-  if (!match) return null
-  try { return JSON.parse(decodeURIComponent(match[1])) } catch { return null }
+function parseSession(cookieHeader: string | null): Session | null {
+  return readSession(cookieHeader?.match(/(?:^|;\s*)hs_session=([^;]+)/)?.[1])
 }
 
 async function callClaude(messages: { role: string; content: unknown }[]) {

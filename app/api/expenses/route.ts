@@ -24,7 +24,8 @@ export async function GET(request: Request) {
   const url = new URL(request.url)
   const start = url.searchParams.get('start')
   const end = url.searchParams.get('end')
-  let query = supabase.from('expenses').select('*').order('date', { ascending: false })
+  let query = supabase.from('expenses').select('*')
+    .order('date', { ascending: false }).order('created_at', { ascending: false })
   if (start) query = query.gte('date', start)
   if (end) query = query.lte('date', end)
   const { data, error } = await query

@@ -1,20 +1,14 @@
 export const dynamic = 'force-dynamic'
 
 import { cookies } from 'next/headers'
+import { readSession, SESSION_COOKIE } from '@/lib/session'
 import { supabase, type ShoppingGroup } from '@/lib/supabase'
 import ShoppingClient from '@/components/shopping/ShoppingClient'
 
 export default async function ShoppingPage() {
   const cookieStore = await cookies()
-  const sessionCookie = cookieStore.get('hs_session')?.value
-
-  let currentUser: { id: string; name: string } | null = null
-  if (sessionCookie) {
-    try {
-      const session = JSON.parse(sessionCookie)
-      currentUser = { id: session.id, name: session.name }
-    } catch {}
-  }
+  const session = readSession(cookieStore.get(SESSION_COOKIE)?.value)
+  const currentUser = session && { id: session.id, name: session.name }
 
   const cutoff = new Date()
   cutoff.setDate(cutoff.getDate() - 7)

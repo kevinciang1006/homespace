@@ -1,4 +1,5 @@
 import { cookies } from 'next/headers'
+import { readSession, SESSION_COOKIE } from '@/lib/session'
 import Link from 'next/link'
 import { Settings } from 'lucide-react'
 import MealsTabs from '@/components/meals/MealsTabs'
@@ -6,11 +7,7 @@ import MealsBottomNav from '@/components/meals/MealsBottomNav'
 
 export default async function MealsLayout({ children }: { children: React.ReactNode }) {
   const cookieStore = await cookies()
-  const sessionCookie = cookieStore.get('hs_session')?.value
-  let userName = ''
-  if (sessionCookie) {
-    try { userName = JSON.parse(sessionCookie).name ?? '' } catch {}
-  }
+  const userName = readSession(cookieStore.get(SESSION_COOKIE)?.value)?.name ?? ''
 
   return (
     <div className="min-h-screen bg-stone-50">

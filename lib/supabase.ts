@@ -1,9 +1,16 @@
 import { createClient } from '@supabase/supabase-js'
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey)
+// Server only. The service role key skips row level security, and the tables are closed to the
+// public key. Client components may import types from here, never `supabase`; they call /api routes.
+if (typeof window !== 'undefined') throw new Error('lib/supabase is server only')
+if (!serviceKey) throw new Error('SUPABASE_SERVICE_ROLE_KEY is not set')
+
+export const supabase = createClient(supabaseUrl, serviceKey, {
+  auth: { persistSession: false, autoRefreshToken: false },
+})
 
 export type Expense = {
   id: string

@@ -1,10 +1,11 @@
 import { cookies } from 'next/headers'
+import { readSession, SESSION_COOKIE } from '@/lib/session'
 import { google } from 'googleapis'
 import { supabase } from '@/lib/supabase'
 
 export async function POST(request: Request) {
   const cookieStore = await cookies()
-  const userId = cookieStore.get('hs_session')?.value
+  const userId = readSession(cookieStore.get(SESSION_COOKIE)?.value)?.id
 
   const { title, description, start_at, end_at, location, guests } = await request.json()
 
